@@ -19,13 +19,36 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    "@id": "https://www.printingparts3d.com/#business",
+    "name": "Printing Parts 3D",
+    "url": "https://www.printingparts3d.com/",
+    "logo": "https://www.printingparts3d.com/apple-touch-icon.png",
+    "image": "https://www.printingparts3d.com/assets/og-image.jpg",
+    "email": "info@printingparts3d.com",
+    "telephone": "+972505223402",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "7 Hankin Street",
+      "addressLocality": "Holon",
+      "addressCountry": "IL"
+    },
+    "sameAs": [
+      "https://www.facebook.com/printing_parts_3d/",
+      "https://www.instagram.com/printing_parts_3d/"
+    ]
+  }
+  </script>
   
   
   <link rel="preload" href="assets/fonts/rubik/rubik-hebrew.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="fonts.css?v=20261108-1"><link rel="stylesheet" href="styles.css?v=20261014-1">
   <link rel="stylesheet" href="shared-header.css?v=20261019-smooth-scroll">
   <link rel="stylesheet" href="shared-cta.css?v=20261019-footer-blue-divider">
   <script>document.documentElement.classList.add('motion-ready')</script>
-  <link rel="stylesheet" href="responsive.css?v=20261108-13">
+  <link rel="stylesheet" href="responsive.css?v=20261208-1">
   <link rel="stylesheet" href="service-clarity.css?v=20261019-1">
 </head>
 <body>
@@ -268,9 +291,11 @@
       document.querySelector('.site-cta__action b').textContent=actionArrow;
       localStorage.setItem('pp3d-language',lang);
     };
-    const initialLanguage = localStorage.getItem('pp3d-language') || 'he';
-    setLanguage(initialLanguage);
-    document.querySelector('.language-select').addEventListener('change',event=>setLanguage(event.target.value));
+    const pageLanguage = /^\/en(\/|$)/.test(location.pathname) ? 'en' : 'he';
+    setLanguage(pageLanguage);
+    document.querySelector('.language-select').addEventListener('change',event=>{
+      if (event.target.value !== pageLanguage) location.assign(languageUrl(event.target.value));
+    });
     const topbar = document.querySelector('.topbar');
     const hero = document.querySelector('.hero');
     const updateHeader = () => {
@@ -405,7 +430,7 @@
       updateProcess();
     }
   </script>
-  <script src="language-menu.js?v=20261108-1"></script>
+  <script src="language-menu.js?v=20261208-1"></script>
   <script>
     (() => {
       const video = document.querySelector('.hero-media');

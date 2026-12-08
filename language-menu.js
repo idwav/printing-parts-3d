@@ -1,3 +1,9 @@
+// Each language has its own address: Hebrew at the site root, English under /en/.
+function languageUrl(language) {
+  const path = location.pathname.replace(/^\/en(?=\/|$)/, '') || '/';
+  return `${language === 'en' ? `/en${path}` : path}${location.search}${location.hash}`;
+}
+
 document.querySelectorAll('.language-menu').forEach((menu) => {
   const select = menu.querySelector('.language-select');
   const globe = menu.querySelector('svg');
