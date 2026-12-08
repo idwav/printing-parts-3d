@@ -1,12 +1,129 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://www.printingparts3d.com/</loc><lastmod>2026-11-08</lastmod></url>
-  <url><loc>https://www.printingparts3d.com/about</loc><lastmod>2026-11-08</lastmod></url>
-  <url><loc>https://www.printingparts3d.com/services</loc><lastmod>2026-11-08</lastmod></url>
-  <url><loc>https://www.printingparts3d.com/technologies</loc><lastmod>2026-11-08</lastmod></url>
-  <url><loc>https://www.printingparts3d.com/materials</loc><lastmod>2026-11-08</lastmod></url>
-  <url><loc>https://www.printingparts3d.com/industries</loc><lastmod>2026-11-08</lastmod></url>
-  <url><loc>https://www.printingparts3d.com/contact</loc><lastmod>2026-11-08</lastmod></url>
-  <url><loc>https://www.printingparts3d.com/accessibility</loc><lastmod>2026-11-08</lastmod></url>
-  <url><loc>https://www.printingparts3d.com/privacy</loc><lastmod>2026-11-08</lastmod></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://www.printingparts3d.com/</loc>
+    <lastmod>2026-12-08</lastmod>
+    <xhtml:link rel="alternate" hreflang="he" href="https://www.printingparts3d.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.printingparts3d.com/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.printingparts3d.com/"/>
+  </url>
+  <url>
+    <loc>https://www.printingparts3d.com/en/</loc>
+    <lastmod>2026-12-08</lastmod>
+    <xhtml:link rel="alternate" hreflang="he" href="https://www.printingparts3d.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.printingparts3d.com/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.printingparts3d.com/"/>
+  </url>
+  <url>
+    <loc>https://www.printingparts3d.com/about</loc>
+    <lastmod>2026-12-08</lastmod>
+    <xhtml:link rel="alternate" hreflang="he" href="https://www.printingparts3d.com/about"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.printingparts3d.com/en/about"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.printingparts3d.com/about"/>
+  </url>
+  <url>
+    <loc>https://www.printingparts3d.com/en/about</loc>
+    <lastmod>2026-12-08</lastmod>
+    <xhtml:link rel="alternate" hreflang="he" href="https://www.printingparts3d.com/about"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.printingparts3d.com/en/about"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.printingparts3d.com/about"/>
+  </url>
+  <url>
+    <loc>https://www.printingparts3d.com/services</loc>
+    <lastmod>2026-12-08</lastmod>
+    <xhtml:link rel="alternate" hreflang="he" href="https://www.printingparts3d.com/services"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.printingparts3d.com/en/services"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.printingparts3d.com/services"/>
+  </url>
+  <url>
+    <loc>https://www.printingparts3d.com/en/services</loc>
+    <lastmod>2026-12-08</lastmod>
+    <xhtml:link rel="alternate" hreflang="he" href="https://www.printingparts3d.com/services"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.printingparts3d.com/en/services"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.printingparts3d.com/services"/>
+  </url>
+  <url>
+    <loc>https://www.printingparts3d.com/technologies</loc>
+    <lastmod>2026-12-08</lastmod>
+    <xhtml:link rel="alternate" hreflang="he" href="https://www.printingparts3d.com/technologies"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.printingparts3d.com/en/technologies"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.printingparts3d.com/technologies"/>
+  </url>
+  <url>
+    <loc>https://www.printingparts3d.com/en/technologies</loc>
+    <lastmod>2026-12-08</lastmod>
+    <xhtml:link rel="alternate" hreflang="he" href="https://www.printingparts3d.com/technologies"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.printingparts3d.com/en/technologies"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.printingparts3d.com/technologies"/>
+  </url>
+  <url>
+    <loc>https://www.printingparts3d.com/materials</loc>
+    <lastmod>2026-12-08</lastmod>
+    <xhtml:link rel="alternate" hreflang="he" href="https://www.printingparts3d.com/materials"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.printingparts3d.com/en/materials"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.printingparts3d.com/materials"/>
+  </url>
+  <url>
+    <loc>https://www.printingparts3d.com/en/materials</loc>
+    <lastmod>2026-12-08</lastmod>
+    <xhtml:link rel="alternate" hreflang="he" href="https://www.printingparts3d.com/materials"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.printingparts3d.com/en/materials"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.printingparts3d.com/materials"/>
+  </url>
+  <url>
+    <loc>https://www.printingparts3d.com/industries</loc>
+    <lastmod>2026-12-08</lastmod>
+    <xhtml:link rel="alternate" hreflang="he" href="https://www.printingparts3d.com/industries"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.printingparts3d.com/en/industries"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.printingparts3d.com/industries"/>
+  </url>
+  <url>
+    <loc>https://www.printingparts3d.com/en/industries</loc>
+    <lastmod>2026-12-08</lastmod>
+    <xhtml:link rel="alternate" hreflang="he" href="https://www.printingparts3d.com/industries"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.printingparts3d.com/en/industries"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.printingparts3d.com/industries"/>
+  </url>
+  <url>
+    <loc>https://www.printingparts3d.com/contact</loc>
+    <lastmod>2026-12-08</lastmod>
+    <xhtml:link rel="alternate" hreflang="he" href="https://www.printingparts3d.com/contact"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.printingparts3d.com/en/contact"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.printingparts3d.com/contact"/>
+  </url>
+  <url>
+    <loc>https://www.printingparts3d.com/en/contact</loc>
+    <lastmod>2026-12-08</lastmod>
+    <xhtml:link rel="alternate" hreflang="he" href="https://www.printingparts3d.com/contact"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.printingparts3d.com/en/contact"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.printingparts3d.com/contact"/>
+  </url>
+  <url>
+    <loc>https://www.printingparts3d.com/accessibility</loc>
+    <lastmod>2026-12-08</lastmod>
+    <xhtml:link rel="alternate" hreflang="he" href="https://www.printingparts3d.com/accessibility"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.printingparts3d.com/en/accessibility"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.printingparts3d.com/accessibility"/>
+  </url>
+  <url>
+    <loc>https://www.printingparts3d.com/en/accessibility</loc>
+    <lastmod>2026-12-08</lastmod>
+    <xhtml:link rel="alternate" hreflang="he" href="https://www.printingparts3d.com/accessibility"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.printingparts3d.com/en/accessibility"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.printingparts3d.com/accessibility"/>
+  </url>
+  <url>
+    <loc>https://www.printingparts3d.com/privacy</loc>
+    <lastmod>2026-12-08</lastmod>
+    <xhtml:link rel="alternate" hreflang="he" href="https://www.printingparts3d.com/privacy"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.printingparts3d.com/en/privacy"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.printingparts3d.com/privacy"/>
+  </url>
+  <url>
+    <loc>https://www.printingparts3d.com/en/privacy</loc>
+    <lastmod>2026-12-08</lastmod>
+    <xhtml:link rel="alternate" hreflang="he" href="https://www.printingparts3d.com/privacy"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.printingparts3d.com/en/privacy"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.printingparts3d.com/privacy"/>
+  </url>
 </urlset>

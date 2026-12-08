@@ -948,10 +948,14 @@ body.page-technologies .capability-services__grid figure img { display:block; mi
 .legal-page ul { margin:0; padding-inline-start:22px; }
 .legal-page li { margin:6px 0; }
 .legal-page a { color:inherit; text-decoration:underline; text-decoration-color:var(--orange,#ff7100); text-underline-offset:4px; }
-.legal-page__contact { display:grid; grid-template-columns:max-content 1fr; gap:10px 28px; margin:22px 0 0; padding:24px 0 0; border-top:1px solid #d2d0ca; }
+.legal-page__contact { display:grid; grid-template-columns:max-content minmax(0,1fr); gap:10px 28px; margin:22px 0 0; padding:24px 0 0; border-top:1px solid #d2d0ca; }
 .legal-page__contact dt { color:var(--ink,#252833); font-weight:500; }
-.legal-page__contact dd { margin:0; }
+.legal-page__contact dd { margin:0; overflow-wrap:anywhere; }
 .lang-en .legal-page { direction:ltr; text-align:left; }
+@media (max-width:560px) {
+  .lang-en .legal-page__contact { grid-template-columns:minmax(0,1fr); row-gap:0; }
+  .lang-en .legal-page__contact dd + dt { margin-top:12px; }
+}
 
 /* Site-wide bottom row: copyright, legal pages and social links. */
 .site-legal {
