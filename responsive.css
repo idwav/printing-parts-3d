@@ -953,8 +953,8 @@ body.page-technologies .capability-services__grid figure img { display:block; mi
 .legal-page__contact dd { margin:0; overflow-wrap:anywhere; }
 .lang-en .legal-page { direction:ltr; text-align:left; }
 @media (max-width:560px) {
-  .lang-en .legal-page__contact { grid-template-columns:minmax(0,1fr); row-gap:0; }
-  .lang-en .legal-page__contact dd + dt { margin-top:12px; }
+  .legal-page__contact { grid-template-columns:minmax(0,1fr); row-gap:0; }
+  .legal-page__contact dd + dt { margin-top:12px; }
 }
 
 /* Site-wide bottom row: copyright, legal pages and social links. */
@@ -992,3 +992,19 @@ body.page-technologies .capability-services__grid figure img { display:block; mi
 .page-contact .contact-form .form-privacy-note:not(#t) { margin:14px 0 0; color:#686b70; font:400 13px/1.6 "Rubik",Arial,sans-serif; }
 .page-contact .contact-form.is-sent .form-privacy-note { display:none; }
 .lang-en.page-contact .form-privacy-note { direction:ltr; text-align:left; }
+/* Accessibility: keep the hero text readable on every frame of the background video (WCAG 1.4.3).
+   A darker band sits behind the copy side; the far side stays light so the video still shows. */
+.hero .hero-overlay:not(#t) { opacity:1!important; background:linear-gradient(90deg,rgba(20,23,30,.18) 0%,rgba(20,23,30,.45) 34%,rgba(20,23,30,.68) 56%,rgba(20,23,30,.72) 100%)!important; }
+.lang-en .hero .hero-overlay:not(#t) { background:linear-gradient(270deg,rgba(20,23,30,.18) 0%,rgba(20,23,30,.45) 34%,rgba(20,23,30,.68) 56%,rgba(20,23,30,.72) 100%)!important; }
+@media (max-width:1024px) {
+  .hero .hero-overlay:not(#t), .lang-en .hero .hero-overlay:not(#t) { background:linear-gradient(180deg,rgba(20,23,30,.6),rgba(20,23,30,.74))!important; }
+}
+.sr-only { position:absolute!important; width:1px!important; height:1px!important; padding:0!important; margin:-1px!important; overflow:hidden!important; clip:rect(0,0,0,0)!important; white-space:nowrap!important; border:0!important; }
+/* Contact form: required-fields note and per-field error messages (WCAG 3.3.1, 3.3.2). */
+.page-contact .contact-form .form-required-note:not(#t) { margin:0 0 18px; color:#686b70; font:400 14px/1.5 "Rubik",Arial,sans-serif; }
+.page-contact .contact-form.is-sent .form-required-note { display:none; }
+.page-contact .contact-form .field-error:not(#t) { margin:8px 0 0; color:#b3261e!important; font:500 14px/1.5 "Rubik",Arial,sans-serif; }
+.page-contact .contact-form [aria-invalid="true"]:not(#t) { border-color:#b3261e!important; box-shadow:inset 0 0 0 1px #b3261e; }
+.lang-en.page-contact .form-required-note, .lang-en.page-contact .field-error { direction:ltr; text-align:left; }
+/* Footer links: a comfortable tap target of at least 24px (WCAG 2.5.8). */
+.site-legal nav a:not(#t), .business-location a:not(#t) { display:inline-flex; align-items:center; min-height:24px; }
