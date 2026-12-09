@@ -21,7 +21,7 @@ document.querySelectorAll('.language-menu').forEach((menu) => {
   panel.className = 'language-options';
   panel.setAttribute('role', 'menu');
   panel.innerHTML = [...select.options].map((option) =>
-    `<button type="button" role="menuitemradio" data-language="${option.value}">${option.textContent}<span aria-hidden="true">✓</span></button>`
+    `<button type="button" role="menuitemradio" data-language="${option.value}" lang="${option.value}">${option.textContent}<span aria-hidden="true">✓</span></button>`
   ).join('');
 
   const sync = () => {
@@ -94,13 +94,31 @@ document.querySelectorAll('.topbar').forEach((header) => {
   };
   placeLanguage();
   mobileQuery.addEventListener('change', placeLanguage);
-  const close = () => {
+  // Keyboard and screen reader support: the menu sits before the button in the page,
+  // so move focus into it on open, keep Tab inside it, and return focus to the button on close.
+  if (!nav.id) nav.id = 'site-menu';
+  toggle.setAttribute('aria-controls', nav.id);
+  const isEnglish = () => document.documentElement.lang.startsWith('en');
+  const setLabel = (open) => toggle.setAttribute('aria-label', isEnglish() ? (open ? 'Close menu' : 'Open menu') : (open ? 'סגירת תפריט' : 'פתיחת תפריט'));
+  setLabel(false);
+  const isOpen = () => document.body.classList.contains('mobile-menu-open');
+  const menuItems = () => [...nav.querySelectorAll('a[href], button')].filter((el) => el.offsetParent !== null);
+  const close = (returnFocus = false) => {
+    if (!isOpen()) return;
     document.body.classList.remove('mobile-menu-open');
     toggle.setAttribute('aria-expanded', 'false');
+    setLabel(false);
+    if (returnFocus) toggle.focus();
   };
   toggle.addEventListener('click', () => {
-    const open = document.body.classList.toggle('mobile-menu-open');
-    toggle.setAttribute('aria-expanded', String(open));
+    if (isOpen()) { close(true); return; }
+    document.body.classList.add('mobile-menu-open');
+    toggle.setAttribute('aria-expanded', 'true');
+    setLabel(true);
+    // The menu fades in, so try again once it is visible.
+    const focusFirst = () => { if (isOpen() && !nav.contains(document.activeElement)) menuItems()[0]?.focus(); };
+    requestAnimationFrame(focusFirst);
+    setTimeout(focusFirst, 350);
   });
   nav.addEventListener('click', (event) => {
     if (event.target.closest('a')) close();
@@ -109,18 +127,30 @@ document.querySelectorAll('.topbar').forEach((header) => {
     if (window.innerWidth > 1024) close();
   });
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') close();
+    if (!isOpen()) return;
+    if (event.key === 'Escape') {
+      if (language?.classList.contains('is-open')) return;
+      close(true);
+      return;
+    }
+    if (event.key !== 'Tab') return;
+    const items = [...menuItems(), toggle];
+    const index = items.indexOf(document.activeElement);
+    const next = index === -1 ? 0 : (index + (event.shiftKey ? -1 : 1) + items.length) % items.length;
+    event.preventDefault();
+    items[next].focus();
   });
 });
 // Shared contact information, also shown beside the contact form.
 document.addEventListener('DOMContentLoaded', () => {
   const makeLocation = (footer = false) => {
-    const block = document.createElement(footer ? 'footer' : 'section');
+    // The location block is a plain section; the page's single footer landmark is the legal row below.
+    const block = document.createElement('section');
     block.className = footer ? 'business-location business-location-footer' : 'business-location';
     block.innerHTML = '<h2 data-location-title></h2><address><span data-location-address></span><a href="mailto:info@printingparts3d.com" dir="ltr">info@printingparts3d.com</a></address><a class="business-directions" href="https://www.google.com/maps/search/?api=1&query=7+Hankin+Street+Holon+Israel" target="_blank" rel="noopener noreferrer"><span data-location-directions></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5 5 19M5 7v12h12"/></svg></a>';
     return block;
   };
-  const legal = document.createElement('div');
+  const legal = document.createElement('footer');
   legal.className = 'site-legal';
   legal.innerHTML = '<span data-legal-copy></span><nav data-legal-nav><a href="accessibility.html" data-legal-accessibility></a><a href="privacy.html" data-legal-privacy></a><a href="https://www.facebook.com/printing_parts_3d/" target="_blank" rel="noopener noreferrer">Facebook</a><a href="https://www.instagram.com/printing_parts_3d/" target="_blank" rel="noopener noreferrer">Instagram</a></nav>';
   const main = document.querySelector('main');
@@ -132,9 +162,74 @@ document.addEventListener('DOMContentLoaded', () => {
     ending.append(makeLocation(true), finalCta);
   }
   else if (main) main.after(makeLocation(true));
-  (document.querySelector('.site-ending') || document.querySelector('.business-location-footer'))?.after(legal);
+  // Keep the footer outside the main content, so it is announced as the page footer.
+  const lastBlock = document.querySelector('.site-ending') || document.querySelector('.business-location-footer');
+  if (main && lastBlock && main.contains(lastBlock)) main.after(legal);
+  else lastBlock?.after(legal);
+  // Screen readers read image descriptions and labels, so the English pages need them in English too.
+  const englishAttributes = {
+    'ניווט ראשי':'Main navigation', 'בחירת שפה':'Choose language', 'Printing Parts 3D — דף הבית':'Printing Parts 3D — Home',
+    'נתונים מרכזיים':'Key figures', 'משפחות חומרים':'Material families', 'לקוחות שנותנים בנו אמון':'Clients who trust us',
+    'השירותים שלנו':'Our services', 'השוואה בין FDM ל־MSLA':'FDM and MSLA compared', 'השהיית סרטון הרקע':'Pause background video',
+    'הפעלת סרטון הרקע':'Play background video', 'פתיחת תפריט':'Open menu', 'סגירת תפריט':'Close menu',
+    'לוגו לקוח':'Client logo', 'משרד הביטחון':'Israel Ministry of Defence', 'התעשייה האווירית (IAI)':'Israel Aerospace Industries (IAI)',
+    'מבט מאחור על מהנדס בוחן חלק מודפס מול מודל תלת־ממדי ושרטוט':'Engineer reviewing a printed part against a 3D model and drawing',
+    'שרטוט הנדסי של חלק לפני ייצור':'Engineering drawing of a part before production',
+    'פגישת עבודה הנדסית עם לקוח סביב חלק מודפס ושרטוט':'Engineering meeting with a client over a printed part and drawing',
+    'סריקה תלת־ממדית של חלק קיים בסדנה':'3D scanning an existing part in the workshop',
+    'סקיצה ראשונית מהרעיון לחלק':'First sketch, from idea to part',
+    'סדרת חלקים הנדסיים מודפסים על שולחן הייצור':'A batch of printed engineering parts on the production table',
+    'סדרה של חלקים מודפסים זהים':'A series of identical printed parts',
+    'מדפסת תלת־ממד מייצרת חלק תעשייתי':'3D printer producing an industrial part',
+    'מבט צד־אחורי מעל כתפו של איש צוות מנוסה הבוחן חלק FDM מול מודל תלת־ממדי בסדנה':'Over-the-shoulder view of a team member checking an FDM part against a 3D model',
+    'מבט מעבר לכתפו של איש צוות המשווה בין סליל Prusament לבקבוק רזין Anycubic':'Team member comparing a Prusament filament spool with an Anycubic resin bottle',
+    'ייצור חלק הנדסי במדפסת תלת־ממד בסדנה':'Producing an engineering part on a 3D printer in the workshop',
+    'ייצור חלק הנדסי בהדפסת תלת־ממד':'Producing an engineering part by 3D printing',
+    'חלק מודפס בטכנולוגיית MSLA במבט חזיתי':'Front view of an MSLA-printed part',
+    'חלק מודפס בטכנולוגיית FDM במבט חזיתי':'Front view of an FDM-printed part',
+    'חלק מודפס בודד לצד סדרה של חלקים זהים':'A single printed part next to a series of identical parts',
+    'חיתוך וחריטה בלייזר':'Laser cutting and engraving',
+    'חיבור מעגל חשמלי בתוך רחפן הכולל חלקים מודפסים בתלת־ממד':'Wiring a circuit inside a drone with 3D-printed parts',
+    'השוואת שתי איטרציות בפיתוח אב טיפוס':'Comparing two iterations of a prototype',
+    'השוואת אבות טיפוס של חלק הנדסי מול סקיצה':'Comparing engineering prototypes against a sketch',
+    'הדפסת MSLA בשרף':'MSLA resin printing', 'הדפסת FDM בחומרים תרמופלסטיים':'FDM printing in thermoplastics',
+    'הדמיה של תושבת מודפסת למצלמת בדיקה בקו ייצור אוטומטי עם זרוע רובוטית':'Visualization of a printed inspection-camera mount on an automated line with a robotic arm',
+    'הדמיה להמחשה — תעשיית המזון':'Illustrative visualization — food industry',
+    'הדמיה להמחשה — תעשיות ביטחוניות':'Illustrative visualization — defense industries',
+    'הדמיה להמחשה — תעופה ואווירונאוטיקה':'Illustrative visualization — aviation and aeronautics',
+    'הדמיה להמחשה — רובוטיקה ורחפנים':'Illustrative visualization — robotics and drones',
+    'הדמיה להמחשה — מדטק':'Illustrative visualization — medtech',
+    'הדמיה להמחשה — חקלאות':'Illustrative visualization — agriculture',
+    'הדמיה להמחשה — אלקטרוניקה וחומרה':'Illustrative visualization — electronics and hardware',
+    'בחירת חומר ותהליך לפי השימוש':'Choosing material and process by use',
+    'בחינת התכנון מול תהליך הייצור':'Reviewing the design against the production process',
+    'בחינת אב טיפוס מודפס מול סקיצה':'Reviewing a printed prototype against a sketch',
+    'בדיקת מידות של מכלול מודפס פונקציונלי באמצעות קליבר דיגיטלי':'Measuring a functional printed assembly with a digital caliper',
+    'בדיקת מידות של חלק מודפס מול שרטוט הנדסי':'Measuring a printed part against an engineering drawing',
+    'בדיקת החלק לפני תחילת הייצור':'Checking the part before production starts',
+  };
+  const hebrewToEnglish = Object.fromEntries(Object.entries(englishAttributes));
+  const englishToHebrew = Object.fromEntries(Object.entries(englishAttributes).map(([he, en]) => [en, he]));
+  const translateAttributes = (en) => {
+    const map = en ? hebrewToEnglish : englishToHebrew;
+    document.querySelectorAll('[alt], [aria-label]').forEach((element) => {
+      ['alt', 'aria-label'].forEach((name) => {
+        const value = element.getAttribute(name);
+        if (value && map[value]) element.setAttribute(name, map[value]);
+      });
+    });
+  };
+  // Links that open a new tab say so, for people who can't see the tab open.
+  document.querySelectorAll('a[target="_blank"]').forEach((link) => {
+    if (link.querySelector('.new-tab-note')) return;
+    const note = document.createElement('span');
+    note.className = 'sr-only new-tab-note';
+    link.append(note);
+  });
   const translate = () => {
     const en = document.documentElement.lang.startsWith('en') || document.body.classList.contains('lang-en');
+    translateAttributes(en);
+    document.querySelectorAll('.new-tab-note').forEach((n) => n.textContent = en ? ' (opens in a new tab)' : ' (נפתח בלשונית חדשה)');
     document.querySelectorAll('[data-location-title]').forEach(n => n.textContent = en ? 'Find us' : 'איפה אנחנו');
     document.querySelectorAll('[data-location-address]').forEach(n => n.textContent = en ? '7 Hankin Street, Holon, Israel' : 'רחוב חנקין 7, חולון');
     document.querySelectorAll('[data-location-directions]').forEach(n => n.textContent = en ? 'Get directions' : 'ניווט אלינו');

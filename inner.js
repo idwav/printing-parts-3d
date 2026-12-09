@@ -10,7 +10,7 @@ function closeMenu() {
 menuToggle?.addEventListener('click', () => {
   const isOpen = document.body.classList.toggle('menu-open');
   menuToggle.setAttribute('aria-expanded', String(isOpen));
-  menuToggle.setAttribute('aria-label', isOpen ? 'סגירת תפריט' : 'פתיחת תפריט');
+  menuToggle.setAttribute('aria-label', document.documentElement.lang === 'en' ? (isOpen ? 'Close menu' : 'Open menu') : (isOpen ? 'סגירת תפריט' : 'פתיחת תפריט'));
 });
 
 menuLinks.forEach((link) => link.addEventListener('click', closeMenu));
@@ -23,6 +23,7 @@ const headerLabels = {
 };
 
 const englishCopy = {
+  'שדות המסומנים ב־':'Fields marked ', 'הם שדות חובה.':'are required.',
   'לא מוכרים מדפסות. מספקים שירותי הנדסה, תכנון וייצור.':'We don’t sell printers. We provide engineering, design and production services.',
   'אנחנו מספקים שירותי הנדסה, תכנון והדפסת תלת־ממד — מהגדרת הצורך ובחירת החומר ועד למוצר שעובד. אפשר להתחיל מרעיון, משרטוט או מקובץ, ולקבל ליווי לאורך הדרך.':'We provide engineering, design and 3D printing services — from defining your requirements and selecting materials to a working product. Start with an idea, a drawing or a file, with support throughout the process.',
   'הטכנולוגיה הנכונה':'The right technology',
@@ -108,10 +109,12 @@ const englishCopy = {
   'נושא הפנייה / תיאור הפרויקט':'Subject / project description',
   'נושא הפנייה / תיאור הפרויקט: מה החלק צריך לעשות, כמה יחידות ומתי תצטרכו אותו':'Subject / project description: what the part needs to do, how many units and when you need them',
   'צרפו קובץ (STL, OBJ, STEP)':'Attach a file (STL, OBJ, STEP)',
-  "עודכן: נובמבר 2026":"Updated: November 2026",
+  "איך נבדק האתר":"How the site was tested",
+  "האתר נבדק בדצמבר 2026 בדפדפן Chrome במחשב ובטלפון: ניווט מלא במקלדת, הגדלת טקסט עד 200%, ניגודיות צבעים ובדיקה בכלי אוטומטי.":"The site was tested in December 2026 in Chrome on desktop and mobile: full keyboard navigation, text zoom up to 200%, color contrast, and an automated checker.",
+  "עודכן: דצמבר 2026":"Updated: December 2026",
   "הצהרת נגישות":"Accessibility statement",
   "מדיניות פרטיות":"Privacy policy",
-  "Printing Parts 3D רואה חשיבות בהנגשת האתר לכלל הגולשים, ובכלל זה לאנשים עם מוגבלות. האתר נבנה מתוך כוונה לעמוד בהנחיות התקן הישראלי ת\"י 5568, המבוסס על הנחיות WCAG 2.1 ברמה AA.":"Printing Parts 3D is committed to making this website accessible to everyone, including people with disabilities. The site was built with the aim of meeting Israeli Standard 5568, which is based on WCAG 2.1 level AA.",
+  "Printing Parts 3D רואה חשיבות בהנגשת האתר לכלל הגולשים, ובכלל זה לאנשים עם מוגבלות. האתר הותאם לתקן הישראלי ת\"י 5568 ברמה AA, המבוסס על הנחיות WCAG 2.0, ונבדק גם מול הנחיות WCAG 2.1 ברמה AA.":"Printing Parts 3D is committed to making this website accessible to everyone, including people with disabilities. The site has been adapted to Israeli Standard 5568 at level AA, which is based on WCAG 2.0, and was also checked against WCAG 2.1 level AA.",
   "מה עשינו כדי להנגיש את האתר":"What we did to make the site accessible",
   "מבנה עמודים עם כותרות מסודרות ואזורי ניווט מוגדרים.":"Pages with an ordered heading structure and defined navigation regions.",
   "אפשרות ניווט מלאה במקלדת, עם סימון ברור של הרכיב הפעיל.":"Full keyboard navigation with a clear focus indicator.",
@@ -121,7 +124,7 @@ const englishCopy = {
   "כיבוד הגדרת המערכת להפחתת תנועה ואנימציות.":"Respect for the system setting to reduce motion and animation.",
   "תמיכה בעברית ובאנגלית, עם כיוון כתיבה מתאים לכל שפה.":"Hebrew and English, each with its correct text direction.",
   "מגבלות ידועות":"Known limitations",
-  "ייתכן שחלקים מסוימים באתר טרם הונגשו במלואם, ובהם סרטון הרקע בעמוד הבית, שהוא דקורטיבי ואינו כולל מידע חיוני. אנו ממשיכים לבדוק ולשפר את נגישות האתר.":"Some parts of the site may not yet be fully accessible, including the decorative background video on the homepage, which carries no essential information. We continue to review and improve the site.",
+  "סרטון הרקע בעמוד הבית הוא דקורטיבי ואינו כולל מידע, ואפשר לעצור אותו בכפתור שעליו. ייתכן שעדיין יש באתר רכיבים שלא הונגשו במלואם; אנו ממשיכים לבדוק ולשפר את נגישות האתר.":"The background video on the homepage is decorative, carries no information, and can be paused with the button on it. Some parts of the site may still not be fully accessible; we keep checking and improving the site’s accessibility.",
   "נתקלתם בבעיה?":"Found a problem?",
   "אם נתקלתם בקושי בגלישה באתר, נשמח שתעדכנו אותנו ונפעל לתקן אותו בהקדם. כדי שנוכל לטפל בפנייה, כדאי לציין את העמוד, את הבעיה ואת הדפדפן או הטכנולוגיה המסייעת שבהם השתמשתם.":"If you have difficulty using the site, please let us know and we will work to fix it promptly. It helps to mention the page, the problem and the browser or assistive technology you used.",
   "רכז/ת נגישות":"Accessibility coordinator",
@@ -314,8 +317,55 @@ contactForm?.querySelector('[data-form-again]')?.addEventListener('click', () =>
   contactForm.querySelector('input:not([type="hidden"]):not([tabindex="-1"])')?.focus();
 });
 
+// Field errors: shown in text under each field, linked to it for screen readers,
+// and focus moves to the first field that needs fixing.
+const fieldErrors = {
+  fullName: { he: 'נא למלא שם פרטי ומשפחה.', en: 'Please enter your full name.' },
+  email: { he: 'נא למלא כתובת אימייל.', en: 'Please enter your email address.' },
+  emailFormat: { he: 'כתובת האימייל לא תקינה. לדוגמה: name@company.co.il', en: 'That email address isn’t valid. For example: name@company.com' },
+  message: { he: 'נא לתאר בקצרה את הפרויקט.', en: 'Please describe your project briefly.' },
+};
+const fieldError = (field) => {
+  const en = document.documentElement.lang === 'en';
+  const value = field.value.trim();
+  if (field.required && !value) return fieldErrors[field.name]?.[en ? 'en' : 'he'] || '';
+  if (field.type === 'email' && value && field.validity.typeMismatch) return fieldErrors.emailFormat[en ? 'en' : 'he'];
+  return '';
+};
+const showFieldError = (field) => {
+  const message = fieldError(field);
+  const id = `${field.id}-error`;
+  let note = document.getElementById(id);
+  if (!message) {
+    note?.remove();
+    field.removeAttribute('aria-invalid');
+    field.removeAttribute('aria-describedby');
+    return true;
+  }
+  if (!note) {
+    note = document.createElement('p');
+    note.id = id;
+    note.className = 'field-error';
+    field.after(note);
+  }
+  note.textContent = message;
+  field.setAttribute('aria-invalid', 'true');
+  field.setAttribute('aria-describedby', id);
+  return false;
+};
+const checkedFields = contactForm ? [...contactForm.querySelectorAll('#fullName, #email, #message')] : [];
+checkedFields.forEach((field) => {
+  field.addEventListener('blur', () => { if (field.hasAttribute('aria-invalid')) showFieldError(field); });
+  field.addEventListener('input', () => { if (field.hasAttribute('aria-invalid')) showFieldError(field); });
+});
+
 contactForm?.addEventListener('submit', async (event) => {
   event.preventDefault();
+  const invalid = checkedFields.filter((field) => !showFieldError(field));
+  if (invalid.length) {
+    invalid[0].focus();
+    return;
+  }
   const status = contactForm.querySelector('.form-status');
   const submitButton = contactForm.querySelector('[type="submit"]');
   const originalLabel = submitButton?.innerHTML;
