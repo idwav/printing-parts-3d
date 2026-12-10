@@ -13,7 +13,8 @@ const WIX_FIELD_TARGETS = Object.freeze({
   file: 'form_field_4',
 });
 const ALLOWED_EXTENSIONS = new Set([
-  'stl', 'step', 'stp', 'obj', 'pdf', 'dwg', 'iges', 'igs', 'jpg', 'jpeg', 'png',
+  'stl', 'step', 'stp', 'obj', '3mf', 'iges', 'igs', 'sldprt', 'sldasm',
+  'dwg', 'dxf', 'pdf', 'jpg', 'jpeg', 'png', 'zip',
 ]);
 
 class PublicError extends Error {

@@ -37,6 +37,9 @@ test('flags unsupported or oversized files without rejecting the enquiry', () =>
   assert.equal(validateSubmission(validValues, { name: 'payload.exe', size: 100 }, 5000).fileProblem, 'unsupported_type');
   assert.equal(validateSubmission(validValues, { name: 'part.step', size: 11 * 1024 * 1024 }, 5000).fileProblem, 'too_large');
   assert.equal(validateSubmission(validValues, { name: 'part.step', size: 9 * 1024 * 1024 }, 5000).fileProblem, '');
+  for (const name of ['parts.ZIP', 'plate.3mf', 'outline.dxf', 'bracket.SLDPRT', 'assembly.sldasm']) {
+    assert.equal(validateSubmission(validValues, { name, size: 1000 }, 5000).fileProblem, '', name);
+  }
 });
 
 test('writes what happened to the file into the description', () => {

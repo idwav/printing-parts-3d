@@ -42,7 +42,7 @@ Trigger a new production deploy after adding or changing the variables.
 4. Submit another enquiry with a small supported file.
 5. Confirm that the file is accessible from the saved submission.
 
-The form accepts STL, STEP, STP, OBJ, PDF, DWG, IGES, IGS, JPG, JPEG, and PNG files up to 10 MB. In the Wix form's file field settings, allow every format the site accepts (documents, images and 3D models), or Wix rejects the file.
+The form accepts STL, STEP, STP, OBJ, 3MF, IGES, IGS, SolidWorks (SLDPRT, SLDASM), DWG, DXF, PDF, JPG, JPEG, PNG and ZIP files up to 10 MB. In the Wix form's file field settings, allow every format the site accepts (documents, images, archives and 3D models), or Wix rejects the file.
 
 A file problem never loses the enquiry. The function uploads the file to the site's media and puts a link to it in the project description. If Wix rejects the file field, or the upload fails, or the file is over 10 MB, the enquiry is saved without the file and the description says so; the visitor is offered WhatsApp for the file. The response's `fileStatus` says what happened: `attached` (in the file field), `linked` (only as a link in the description), `missing` (not saved) or `none`.
 
