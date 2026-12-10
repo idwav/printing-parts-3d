@@ -1,4 +1,4 @@
-const MAX_FILE_BYTES = 4 * 1024 * 1024;
+const MAX_FILE_BYTES = 10 * 1024 * 1024;
 const MAX_TEXT_LENGTH = 5000;
 const MIN_FILL_TIME_MS = 1200;
 const WIX_TOKEN_URL = 'https://www.wixapis.com/oauth2/token';
@@ -59,22 +59,59 @@ export function validateSubmission(values, file, now = Date.now()) {
     throw new PublicError('כתובת האימייל אינה תקינה.');
   }
 
+  // A file problem never blocks the enquiry: the lead is saved and the owner is told
+  // in the description that the file has to be requested separately.
+  let fileProblem = '';
   if (file?.size) {
-    if (file.size > MAX_FILE_BYTES) throw new PublicError('הקובץ גדול מדי. ניתן לצרף קובץ עד 4MB.');
-    if (!ALLOWED_EXTENSIONS.has(getExtension(file.name))) throw new PublicError('סוג הקובץ אינו נתמך.');
+    if (file.size > MAX_FILE_BYTES) fileProblem = 'too_large';
+    else if (!ALLOWED_EXTENSIONS.has(getExtension(file.name))) fileProblem = 'unsupported_type';
   }
 
   return {
     spam: false,
     data: { fullName, email, phone, message },
+    fileProblem,
   };
 }
 
-export function buildSubmissionMap(data, uploadedFileUrl = '') {
+function formatSize(bytes) {
+  const size = Number(bytes) || 0;
+  return size >= 1024 * 1024 ? `${(size / 1024 / 1024).toFixed(1)}MB` : `${Math.max(1, Math.round(size / 1024))}KB`;
+}
+
+// The line added to the project description, so the owner always sees what happened to the file.
+export function fileNote({ name, size, uploaded = false, url = '', reason = '' }) {
+  const label = `${clean(name, 200)} (${formatSize(size)})`;
+  if (uploaded) return url ? `קובץ מצורף: ${label}\n${url}` : `קובץ מצורף: ${label}`;
+  const why = {
+    too_large: 'הקובץ גדול מ-10MB',
+    unsupported_type: 'סוג הקובץ אינו נתמך',
+  }[reason] || 'ההעלאה נכשלה';
+  return `הפונה ניסה לצרף קובץ: ${label}. ${why}, ולכן הקובץ לא נשמר. כדאי לבקש אותו בוואטסאפ או במייל.`;
+}
+
+export function withFileNote(data, note) {
+  if (!note) return data;
+  return { ...data, message: `${data.message.slice(0, MAX_TEXT_LENGTH - 700)}\n\n${note}` };
+}
+
+// Wix Forms file fields hold a list of uploaded files.
+export function toSubmissionFile(uploaded, file) {
+  if (!uploaded?.id) return null;
+  const details = {
+    fileId: uploaded.id,
+    displayName: uploaded.displayName || clean(file?.name, 300),
+    url: uploaded.url,
+    fileType: uploaded.mediaType,
+  };
+  return Object.fromEntries(Object.entries(details).filter(([, value]) => value));
+}
+
+export function buildSubmissionMap(data, submissionFile = null) {
   const fields = Object.fromEntries(
     Object.entries(data).map(([field, value]) => [WIX_FIELD_TARGETS[field], value]),
   );
-  if (uploadedFileUrl) fields[WIX_FIELD_TARGETS.file] = uploadedFileUrl;
+  if (submissionFile) fields[WIX_FIELD_TARGETS.file] = [submissionFile];
   return Object.fromEntries(Object.entries(fields).filter(([target, value]) => target && value));
 }
 
@@ -89,7 +126,7 @@ export function parseFormId(value) {
 
 export function buildMediaUploadRequest(formId, file) {
   return {
-    form_id: formId,
+    formId,
     filename: clean(file.name, 300),
     mimeType: file.type || 'application/octet-stream',
   };
@@ -123,25 +160,30 @@ async function getWixAccessToken(clientId, clientSecret) {
   return result.access_token;
 }
 
+// Uploads the file to the site's media and returns Wix's file details, or null if it failed.
 async function uploadFileToWix(file, formId, token) {
-  if (!file?.size) return '';
-  const { uploadUrl } = await wixRequest(
-    WIX_MEDIA_URL,
-    token,
-    buildMediaUploadRequest(formId, file),
-  );
-  if (!uploadUrl) throw new PublicError('לא הצלחנו להכין את הקובץ להעלאה.', 502);
-
-  const uploadResponse = await fetch(uploadUrl, {
-    method: 'PUT',
-    headers: { 'Content-Type': file.type || 'application/octet-stream' },
-    body: await file.arrayBuffer(),
-  });
-  if (!uploadResponse.ok) {
-    console.error('Wix media upload failed', uploadResponse.status, await uploadResponse.text());
-    throw new PublicError('העלאת הקובץ נכשלה. נסו קובץ אחר או שלחו ללא קובץ.', 502);
+  try {
+    const { uploadUrl } = await wixRequest(WIX_MEDIA_URL, token, buildMediaUploadRequest(formId, file));
+    if (!uploadUrl) {
+      console.error('Wix returned no media upload URL');
+      return null;
+    }
+    const uploadResponse = await fetch(uploadUrl, {
+      method: 'PUT',
+      headers: { 'Content-Type': file.type || 'application/octet-stream' },
+      body: await file.arrayBuffer(),
+    });
+    if (!uploadResponse.ok) {
+      console.error('Wix media upload failed', uploadResponse.status, (await uploadResponse.text()).slice(0, 1000));
+      return null;
+    }
+    const result = await uploadResponse.json().catch(() => ({}));
+    if (!result.file?.id) console.error('Wix media upload returned no file', JSON.stringify(result).slice(0, 500));
+    return result.file || null;
+  } catch (error) {
+    console.error('Wix media upload error', error?.message || error);
+    return null;
   }
-  return uploadUrl;
 }
 
 async function createSubmission(token, formId, submissions) {
@@ -182,19 +224,43 @@ export async function handleSubmission(request, env) {
 
     const formData = await request.formData();
     const fileValue = formData.get('file');
-    const file = fileValue && typeof fileValue !== 'string' ? fileValue : null;
+    const file = fileValue && typeof fileValue !== 'string' && fileValue.size ? fileValue : null;
     const values = Object.fromEntries([...formData.entries()].filter(([, value]) => typeof value === 'string'));
     const validated = validateSubmission(values, file);
     if (validated.spam) return json({ ok: true });
 
+    // The browser leaves out files over the size limit and sends their name and size instead.
+    const skippedName = clean(values.skippedFileName, 300);
     const token = await getWixAccessToken(clientId, clientSecret);
-    const uploadedFileUrl = await uploadFileToWix(file, formId, token);
-    const submission = await createSubmission(
-      token,
-      formId,
-      buildSubmissionMap(validated.data, uploadedFileUrl),
-    );
-    return json({ ok: true, submissionId: submission?.id || null });
+    const uploaded = file && !validated.fileProblem ? await uploadFileToWix(file, formId, token) : null;
+    const submissionFile = toSubmissionFile(uploaded, file);
+
+    let note = '';
+    if (file) {
+      note = fileNote({
+        name: file.name, size: file.size, uploaded: Boolean(submissionFile), url: submissionFile?.url, reason: validated.fileProblem,
+      });
+    }
+    else if (skippedName) note = fileNote({ name: skippedName, size: values.skippedFileSize, reason: 'too_large' });
+    const data = withFileNote(validated.data, note);
+
+    let submission = null;
+    let fileStatus = file || skippedName ? 'missing' : 'none';
+    if (submissionFile) {
+      try {
+        submission = await createSubmission(token, formId, buildSubmissionMap(data, submissionFile));
+        fileStatus = 'attached';
+      } catch (error) {
+        // Wix rejected the file field (for example a file type the field doesn't allow).
+        // Save the enquiry anyway; the file link is already in the description.
+        console.error('Submission with the file field failed, saving without it');
+      }
+    }
+    if (!submission) {
+      submission = await createSubmission(token, formId, buildSubmissionMap(data));
+      if (submissionFile?.url) fileStatus = 'linked';
+    }
+    return json({ ok: true, submissionId: submission?.id || null, fileStatus });
   } catch (error) {
     if (!(error instanceof PublicError)) console.error('Unexpected form error', error);
     return json({
