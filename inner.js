@@ -292,9 +292,39 @@ const fileInput = contactForm?.querySelector('input[type="file"]');
 const fileLabel = contactForm?.querySelector('[data-file-label]');
 if (loadedAtInput) loadedAtInput.value = String(Date.now());
 
+// Files over this size are not sent with the form (the server limit is the same);
+// the visitor is offered WhatsApp for the file instead, and the enquiry is still saved.
+const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
+const WHATSAPP_URL = 'https://wa.me/972505223402';
+const isEnglishPage = () => document.documentElement.lang === 'en';
+const whatsappLink = (text) => {
+  const link = document.createElement('a');
+  link.href = WHATSAPP_URL;
+  link.target = '_blank';
+  link.rel = 'noopener';
+  link.textContent = text;
+  return link;
+};
+const fileTooLarge = () => (fileInput?.files?.[0]?.size || 0) > MAX_UPLOAD_BYTES;
+
 const updateFileLabel = () => {
   if (!fileLabel) return;
-  fileLabel.textContent = fileInput.files?.[0]?.name || (document.documentElement.lang === 'en' ? 'Attach a file (STL, OBJ, STEP)' : 'צרפו קובץ (STL, OBJ, STEP)');
+  fileLabel.textContent = fileInput.files?.[0]?.name || (isEnglishPage() ? 'Attach a file (STL, OBJ, STEP)' : 'צרפו קובץ (STL, OBJ, STEP)');
+  const field = fileInput.closest('.field');
+  let note = field?.querySelector('[data-file-note]');
+  if (!fileTooLarge()) { note?.remove(); return; }
+  if (!note && field) {
+    note = document.createElement('p');
+    note.className = 'field-error';
+    note.dataset.fileNote = '';
+    note.setAttribute('role', 'status');
+    field.append(note);
+  }
+  if (note) {
+    note.textContent = isEnglishPage()
+      ? 'This file is over 10MB, so it won’t be sent with the form. Send the form, then send us the file on WhatsApp.'
+      : 'הקובץ גדול מ-10MB ולכן לא יישלח בטופס. שלחו את הפנייה, ואת הקובץ שלחו לנו בוואטסאפ.';
+  }
 };
 fileInput?.addEventListener('change', updateFileLabel);
 
@@ -309,6 +339,7 @@ const showFormSuccess = () => {
 contactForm?.querySelector('[data-form-again]')?.addEventListener('click', () => {
   contactForm.classList.remove('is-sent');
   formSuccess.hidden = true;
+  formSuccess.querySelector('[data-file-followup]')?.remove();
   const status = contactForm.querySelector('.form-status');
   if (status) { status.textContent = ''; status.className = 'form-status'; }
   contactForm.querySelector('input:not([type="hidden"]):not([tabindex="-1"])')?.focus();
@@ -327,13 +358,30 @@ contactForm?.addEventListener('submit', async (event) => {
   if (submitButton) submitButton.textContent = isEnglish ? 'Sending...' : 'שולחים...';
 
   try {
+    const body = new FormData(contactForm);
+    if (fileTooLarge()) {
+      const skipped = fileInput.files[0];
+      body.delete('file');
+      body.append('skippedFileName', skipped.name);
+      body.append('skippedFileSize', String(skipped.size));
+    }
     const response = await fetch('/api/submit-project', {
       method: 'POST',
-      body: new FormData(contactForm),
+      body,
       headers: { Accept: 'application/json' },
     });
     const result = await response.json().catch(() => ({}));
     if (!response.ok || !result.ok) throw new Error(result.message || 'אירעה שגיאה בשליחת הפנייה. נסו שוב.');
+
+    if (result.fileStatus === 'missing' && formSuccess) {
+      const followup = document.createElement('p');
+      followup.dataset.fileFollowup = '';
+      followup.append(
+        isEnglish ? 'Your file was not saved with the request. ' : 'הקובץ לא נשמר עם הפנייה. ',
+        whatsappLink(isEnglish ? 'Send it to us on WhatsApp' : 'שלחו לנו אותו בוואטסאפ'),
+      );
+      formSuccess.querySelector('[data-form-again]')?.before(followup);
+    }
 
     status.classList.add('is-success');
     status.textContent = isEnglish ? 'Your request was sent successfully.' : 'הפנייה נשלחה בהצלחה.';
@@ -343,7 +391,8 @@ contactForm?.addEventListener('submit', async (event) => {
     showFormSuccess();
   } catch (error) {
     status.classList.add('is-error');
-    status.textContent = error.message || (isEnglish ? 'There was an error sending your request. Please try again.' : 'אירעה שגיאה בשליחת הפנייה. נסו שוב.');
+    status.textContent = `${error.message || (isEnglish ? 'There was an error sending your request. Please try again.' : 'אירעה שגיאה בשליחת הפנייה. נסו שוב.')} `;
+    status.append(whatsappLink(isEnglish ? 'You can also send us the details and file on WhatsApp.' : 'אפשר גם לשלוח לנו את הפרטים והקובץ בוואטסאפ.'));
   } finally {
     submitButton?.removeAttribute('disabled');
     if (submitButton && originalLabel) submitButton.innerHTML = originalLabel;
